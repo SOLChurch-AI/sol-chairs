@@ -1,11 +1,12 @@
 <!doctype html>
-<html lang="uk">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Збір для військових</title>
+<title>Military fundraiser</title>
 <style>
+[hidden]{display:none!important}
 @font-face{font-family:Big;font-weight:900;src:url(big-cyr.woff2) format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
 @font-face{font-family:Big;font-weight:900;src:url(big-lat.woff2) format('woff2');unicode-range:U+0000-00FF,U+2013-2014,U+2018-201E,U+2026}
 @font-face{font-family:Txt;font-weight:700;src:url(txt-cyr.woff2) format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
@@ -30,8 +31,8 @@ h1{left:calc(5*var(--u));top:calc(4.7*var(--u));color:#fff;font:900 calc(5*var(-
 .nums span{display:block;margin-top:.35em;font-size:calc(1.95*var(--u));line-height:1}
 .nums .full b{color:var(--red)}
 .sum{left:calc(75*var(--u));top:calc(5.9*var(--u));width:calc(20*var(--u));color:#fff}
-.sum b{display:block;font:900 calc(5.9*var(--u))/.78 var(--big);font-variant-numeric:tabular-nums}
-.sum span{display:block;margin-top:.38em;font-size:calc(1.7*var(--u));line-height:1}
+.sum b{display:block;font:900 calc(5.5*var(--u))/.8 var(--big);font-variant-numeric:tabular-nums}
+.sum span{display:block;margin-top:.55em;font-size:calc(1.65*var(--u));line-height:1}
 .qr{left:calc(75*var(--u));top:calc(13.3*var(--u));width:calc(20*var(--u));height:calc(20*var(--u));background:#fff;display:grid;place-items:center;text-align:center;font-size:calc(1.6*var(--u));line-height:1.2;color:#444}
 .price{left:calc(75*var(--u));top:calc(36.2*var(--u));width:calc(20*var(--u));height:calc(8.8*var(--u));list-style:none;margin:0;padding:0;font-size:calc(1.95*var(--u));line-height:1;display:flex;flex-direction:column;justify-content:space-between}
 .price li{flex:1;display:flex;justify-content:space-between;align-items:center}
@@ -41,9 +42,9 @@ h1{left:calc(5*var(--u));top:calc(4.7*var(--u));color:#fff;font:900 calc(5*var(-
 </head>
 <body>
 <div id="screen"><div id="stage">
- <p class="trial">Проба, суми вигадані</p>
- <h1>Обід, снек і пальне<br>для військових</h1>
- <div class="scene" role="img" aria-label="Борщ із хлібом, дві кави з локшиною і каністра наповнюються фарбою в міру збору">
+ <p class="trial" id="demo" hidden>Demo: made-up numbers</p>
+ <h1>Lunch, snacks and fuel<br>for our soldiers</h1>
+ <div class="scene" role="img" aria-label="Borscht with bread, two coffees with noodles and a fuel can fill with color as gifts come in">
    <img src="blue.webp" alt="">
    <div class="ink" style="clip-path:inset(var(--y,100%) 64.3% 0 0)"></div>
    <div class="ink" style="clip-path:inset(var(--y,100%) 29.5% 0 35.7%)"></div>
@@ -53,65 +54,89 @@ h1{left:calc(5*var(--u));top:calc(4.7*var(--u));color:#fff;font:900 calc(5*var(-
    <p class="plus" style="left:85.8%;top:2.5%"></p>
   </div>
  <p class="sum"><b id="sum"></b><span id="goal"></span></p>
- <div class="qr"><img src="qr.svg" alt="QR-код: сторінка пожертви"></div>
+ <div class="qr"><img src="qr.svg" alt="QR code: giving page"></div>
  <div class="nums">
   <div><b></b><span></span></div><div><b></b><span></span></div><div><b></b><span></span></div>
  </div>
  <ul class="price">
-  <li><span>Обід</span><b>$2</b></li>
-  <li><span>2 кави й локшина</span><b>$2</b></li>
-  <li><span>Галон пального</span><b>$7</b></li>
+  <li><span>Lunch</span><b>$2</b></li>
+  <li><span>2 coffees + noodles</span><b>$2</b></li>
+  <li><span>Gallon of fuel</span><b>$7</b></li>
  </ul>
 </div></div>
 <script>
 {
+/* goal: null means "no goal yet": the object keeps filling ever slower and never overflows
+   (about a third full at $1,200, two thirds at $3,000). Set a number to fill up to that goal. */
+const API='https://sol-viiskovi.onrender.com/totals';
 const K=[
- {goal:5000,price:2,start:0,top:24.5,bot:98.9,w:['обід','обіди','обідів']},
- {goal:5000,price:2,start:0,top:25.3,bot:93,w:['снек','снеки','снеків']},
- {goal:1400,price:7,start:0,top:2.7,bot:93.5,w:['галон','галони','галонів']}];
+ {id:'lunch',goal:null,pace:1500,price:2,top:24.5,bot:98.9,w:['lunch','lunches']},
+ {id:'snack',goal:null,pace:1500,price:2,top:25.3,bot:93,w:['snack','snacks']},
+ {id:'fuel',goal:null,pace:430,price:7,top:2.7,bot:93.5,w:['gallon','gallons']}];
 const $=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)];
 const E=all('.ink'),P=all('.plus'),N=all('.nums>div');
-const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const f=n=>String(Math.round(n)).replace(/\B(?=(\d{3})+$)/g,'\u00a0');
-const word=(n,w)=>{const a=n%10,b=n%100;return a===1&&b!==11?w[0]:a>1&&a<5&&(b<12||b>14)?w[1]:w[2]};
-K.forEach(k=>{k.v=k.to=k.from=k.start;k.add=0});
-let t0=0,run=false;
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches,demo=location.search.includes('demo');
+const f=n=>String(Math.round(n)).replace(/\B(?=(\d{3})+$)/g,',');
+const word=(n,w)=>w[n===1?0:1];
+const M={v:0,to:0,from:0};
+K.forEach(k=>{k.v=k.to=k.from=0;k.add=0});
+let t0=0,run=false,first=true;
+const level=k=>k.goal?Math.min(1,k.v/k.goal):1-Math.exp(-k.v/k.pace);
 function draw(){
- let s=0;
  K.forEach((k,i)=>{
-  const p=Math.min(1,k.v/k.goal),full=k.v>=k.goal;s+=k.v*k.price;
+  const p=level(k),full=p>=1;
   E[i].style.setProperty('--y',full?'0%':p<=0?'100%':(k.bot-(k.bot-k.top)*p)+'%');
   N[i].className=full?'full':'';
   N[i].children[0].textContent=f(k.v);
-  N[i].children[1].textContent=full?k.w[2]+', усе зібрано':'з '+f(k.goal)+' '+k.w[2];
+  N[i].children[1].textContent=full?k.w[1]+', all funded':k.goal?'of '+f(k.goal)+' '+k.w[1]:word(Math.round(k.v),k.w);
  });
- $('#sum').textContent='$'+f(s);
+ $('#sum').textContent='$'+f(M.v);
 }
-$('#goal').textContent='зібрано з $'+f(K.reduce((a,k)=>a+k.goal*k.price,0));
+const goals=K.every(k=>k.goal)?K.reduce((a,k)=>a+k.goal*k.price,0):0;
+$('#goal').textContent=goals?'raised of $'+f(goals):'raised so far';
 function tick(now){
  const d=still?1:Math.max(0,Math.min(1,(now-t0)/1900)),e=1-(1-d)**3;
- K.forEach(k=>{k.v=d>=1?k.to:k.from+(k.to-k.from)*e});
+ [...K,M].forEach(k=>{k.v=d>=1?k.to:k.from+(k.to-k.from)*e});
  draw();if(d<1)requestAnimationFrame(tick);else run=false;
 }
-function go(){K.forEach(k=>{k.from=k.v});t0=performance.now();if(!run){run=true;requestAnimationFrame(tick)}}
-function give(g){
+function go(){[...K,M].forEach(k=>{k.from=k.v});t0=performance.now();if(!run){run=true;requestAnimationFrame(tick)}}
+/* show new totals; a rise shows "+10 lunches" above the object */
+function set(units,dollars,quiet){
+ let changed=dollars!==M.to;M.to=dollars;
  K.forEach((k,i)=>{
-  const n=Math.min(g[i],k.goal-k.to);if(n<=0)return;
-  k.to+=n;k.add+=n;P[i].textContent='+'+f(k.add)+' '+word(k.add,k.w);P[i].classList.add('on');
-  clearTimeout(k.h);k.h=setTimeout(()=>{k.add=0;P[i].classList.remove('on')},3000);
- });go();
+  const n=units[k.id]-k.to;if(!n)return;
+  changed=true;k.to=units[k.id];
+  if(n<0||quiet)return;
+  k.add+=n;P[i].textContent='+'+f(k.add)+' '+word(k.add,k.w);P[i].classList.add('on');
+  clearTimeout(k.h);k.h=setTimeout(()=>{k.add=0;P[i].classList.remove('on')},4000);
+ });
+ if(changed)go();
 }
-/* TRIAL: plays made-up donations in a loop until the real totals are connected. */
-const pick=a=>a[Math.floor(Math.random()*a.length)];
-let hold=false;
-function reset(){K.forEach((k,i)=>{k.to=0;k.add=0;clearTimeout(k.h);P[i].classList.remove('on')});go()}
-setInterval(()=>{
- if(hold)return;
- if(K.every(k=>k.to>=k.goal)){hold=true;setTimeout(()=>{reset();setTimeout(()=>{hold=false},4000)},12000);return}
- const open=K.map((k,i)=>i).filter(i=>K[i].to<K[i].goal),i=pick(open),big=Math.random()<.25,g=[0,0,0];
- g[i]=i===2?(big?143:pick([1,3,5,10,15])):(big?500:pick([1,5,10,25,50]));give(g);
-},2200);
+async function poll(){
+ const c=new AbortController(),t=setTimeout(()=>c.abort(),70000);
+ try{
+  const r=await fetch(API,{signal:c.signal,cache:'no-store'});
+  if(!r.ok)throw 0;
+  const d=await r.json();
+  if(!K.every(k=>Number.isFinite(d.kinds[k.id]))||!Number.isFinite(d.cents))throw 0;
+  set(d.kinds,d.cents/100,first);first=false;
+  try{localStorage.setItem('mil26',JSON.stringify(d))}catch(e){}
+ }catch(e){}
+ clearTimeout(t);setTimeout(poll,4000);
+}
 draw();
+if(demo){
+ $('#demo').hidden=false;
+ const pick=a=>a[Math.floor(Math.random()*a.length)],u={lunch:0,snack:0,fuel:0};
+ setInterval(()=>{
+  const k=pick(K);u[k.id]+=Math.random()<.2?Math.round(1000/k.price):pick([5,10,20,30,50]);
+  if(M.to>20000)K.forEach(x=>{u[x.id]=0});
+  set({...u},K.reduce((a,x)=>a+u[x.id]*x.price,0));
+ },2200);
+}else{
+ try{const d=JSON.parse(localStorage.getItem('mil26'));if(d)set(d.kinds,d.cents/100,true)}catch(e){}
+ poll();
+}
 }
 </script>
 </body>

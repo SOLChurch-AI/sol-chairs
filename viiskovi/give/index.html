@@ -1,11 +1,11 @@
 <!doctype html>
-<html lang="uk">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1f4dc7">
 <meta name="robots" content="noindex">
-<title>Обід, снек і пальне для військових</title>
+<title>Lunch, snacks and fuel for our soldiers</title>
 <link rel="preconnect" href="https://donate.stripe.com">
 <style>
 @font-face{font-family:Big;font-weight:900;src:url(../big-cyr.woff2) format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
@@ -21,6 +21,7 @@ main{max-width:520px;margin:0 auto;padding:max(22px,env(safe-area-inset-top)) ma
 h1,p{margin:0}
 h1{font:900 clamp(44px,13.5vw,68px)/.92 var(--big);text-transform:uppercase}
 h1:focus{outline:none}
+.lead{margin-top:12px;font-size:19px}
 .list{display:grid;gap:14px;margin-top:22px}
 a{color:inherit;text-decoration:none}
 a:focus-visible,button:focus-visible{outline:4px solid #fff;outline-offset:3px}
@@ -37,64 +38,46 @@ a:focus-visible,button:focus-visible{outline:4px solid #fff;outline-offset:3px}
 .qty span{margin-top:8px;font-size:19px;line-height:1.1}
 .qty.other b{font-size:clamp(34px,9.5vw,46px);line-height:.95;text-transform:uppercase}
 .note{margin-top:16px;font-size:17px}
-.trial{background:var(--black);color:#fff;padding:9px 12px;margin-bottom:18px;font-size:16px;line-height:1.2}
-dialog{width:min(440px,calc(100vw - 32px));border:0;padding:24px;background:#fff;color:var(--black);font:inherit}
-dialog::backdrop{background:rgba(12,12,12,.72)}
-dialog b{display:block;font:900 clamp(44px,13vw,60px)/.9 var(--big);margin-bottom:14px}
-button{font:700 20px/1 var(--txt);width:100%;min-height:54px;margin-top:20px;border:0;background:var(--black);color:#fff;cursor:pointer}
 </style>
 </head>
 <body>
 <main>
- <p class="trial" id="trial">Проба. Оплату ще не підключено, гроші не знімаються.</p>
  <section id="step1">
-  <h1 tabindex="-1">Що подаруєте військовим?</h1>
+  <h1 tabindex="-1">What will you give?</h1>
+  <p class="lead">SOL Church: lunch, snacks and fuel for our soldiers</p>
   <nav class="list" id="kinds"></nav>
  </section>
  <section id="step2" hidden>
-  <a class="back" href="#">← Назад</a>
+  <a class="back" href="#">← Back</a>
   <h1 tabindex="-1" id="ask"></h1>
   <div class="pic" id="pic"></div>
   <nav class="grid" id="qtys"></nav>
-  <p class="note">Далі Apple Pay, Google Pay або картка через Stripe.</p>
+  <p class="note">Next: Apple Pay or card, securely through Stripe.</p>
  </section>
- <dialog id="dlg"><b id="dq"></b><p id="dt"></p><button type="button" id="ok">Зрозуміло</button></dialog>
 </main>
 <script>
 {
-/* Stripe Payment Links: one per amount, plus "other" with the quantity stepper on Stripe's page.
-   While a link is empty the page stays in trial mode and takes no money. */
+/* Stripe Payment Links (account SOL Registrations), one per amount; "other" has the quantity stepper on Stripe's page. */
+const LINKS={"lunch": {"other": "https://donate.stripe.com/bJe00j90nd1OfsS9BqaZi06", "50": "https://donate.stripe.com/aFa00ja4rbXKfsS9BqaZi05", "30": "https://donate.stripe.com/6oUeVd2BZ2na1C228YaZi04", "20": "https://donate.stripe.com/14A8wP3G3f9WdkK28YaZi03", "10": "https://donate.stripe.com/aFa7sLfoLd1O80q00QaZi02", "5": "https://donate.stripe.com/5kQ6oH0tRaTGdkK8xmaZi01"}, "snack": {"other": "https://donate.stripe.com/cNi8wPccz8Ly2G64h6aZi0c", "50": "https://donate.stripe.com/bJeaEXb8vf9Wa8yeVKaZi0b", "30": "https://donate.stripe.com/dRmfZh5ObbXK3Ka9BqaZi0a", "20": "https://donate.stripe.com/8x2fZhdgDd1Oa8ydRGaZi09", "10": "https://donate.stripe.com/fZu6oHb8v0f2dkK28YaZi08", "5": "https://donate.stripe.com/cNi00jgsP4vibcCbJyaZi07"}, "fuel": {"other": "https://donate.stripe.com/7sY6oH1xVaTGgwW3d2aZi0i", "50": "https://donate.stripe.com/aFaaEX5Ob3re0xY3d2aZi0h", "30": "https://donate.stripe.com/9B65kDekHaTGcgG28YaZi0g", "20": "https://donate.stripe.com/4gMbJ1dgDf9Wa8ydRGaZi0f", "10": "https://donate.stripe.com/eVq7sLekHf9W3Ka3d2aZi0e", "5": "https://donate.stripe.com/aFa6oH0tR9PCa8y00QaZi0d"}};
 const QTY=[5,10,20,30,50];
 const KINDS={
- obid:{name:'Обід',price:2,img:'meal.webp',sub:'$2 за один',ask:'Скільки обідів?',w:['обід','обіди','обідів'],links:{}},
- snek:{name:'Снек',price:2,img:'snack.webp',sub:'2 кави й локшина, $2',ask:'Скільки снеків?',w:['снек','снеки','снеків'],links:{}},
- palne:{name:'Пальне',price:7,img:'fuel.webp',sub:'$7 за галон',ask:'Скільки галонів?',w:['галон','галони','галонів'],links:{}}
+ lunch:{name:'Lunch',price:2,img:'meal.webp',sub:'$2 each',ask:'How many lunches?',many:'lunches'},
+ snack:{name:'Snack',price:2,img:'snack.webp',sub:'2 coffees + noodles, $2',ask:'How many snacks?',many:'snacks'},
+ fuel:{name:'Fuel',price:7,img:'fuel.webp',sub:'$7 per gallon',ask:'How many gallons?',many:'gallons'}
 };
 const $=id=>document.getElementById(id);
-const word=(n,w)=>{const a=n%10,b=n%100;return a===1&&b!==11?w[0]:a>1&&a<5&&(b<12||b>14)?w[1]:w[2]};
-const live=Object.values(KINDS).every(k=>[...QTY,'other'].every(q=>k.links[q]));
-$('trial').hidden=live;
 $('kinds').innerHTML=Object.entries(KINDS).map(([id,k])=>`<a class="kind" href="#${id}"><span style="background-image:url(${k.img})"></span><span><b>${k.name}</b><small>${k.sub}</small></span></a>`).join('');
 function show(){
- const id=location.hash.slice(1),k=KINDS[id],first=!k;
- $('step1').hidden=!first;$('step2').hidden=first;
+ const id=location.hash.slice(1),k=KINDS[id];
+ $('step1').hidden=!!k;$('step2').hidden=!k;
  if(k){
   $('ask').textContent=k.ask;$('pic').style.backgroundImage=`url(${k.img})`;
-  $('qtys').innerHTML=QTY.map(q=>`<a class="qty" data-q="${q}" href="${k.links[q]||'#'+id}"><b>${q}</b><span>${word(q,k.w)}, $${q*k.price}</span></a>`).join('')
-   +`<a class="qty other" data-q="other" href="${k.links.other||'#'+id}"><b>Інша<br>кількість</b></a>`;
+  $('qtys').innerHTML=QTY.map(q=>`<a class="qty" href="${LINKS[id][q]}"><b>${q}</b><span>${k.many}, $${q*k.price}</span></a>`).join('')
+   +`<a class="qty other" href="${LINKS[id].other}"><b>Other<br>amount</b></a>`;
  }
  scrollTo(0,0);
 }
-$('qtys').addEventListener('click',e=>{
- const a=e.target.closest('.qty');if(!a||live)return;
- e.preventDefault();
- const k=KINDS[location.hash.slice(1)],q=a.dataset.q;
- $('dq').textContent=q==='other'?'Інша кількість':`${q} ${word(+q,k.w)} = $${q*k.price}`;
- $('dt').textContent=q==='other'?'Тут відкриється сторінка Stripe, де можна вибрати будь-яку кількість і заплатити через Apple Pay.':'Тут одразу відкриється сторінка Stripe з цією сумою і кнопкою Apple Pay.';
- $('dlg').showModal();
-});
-$('ok').addEventListener('click',()=>$('dlg').close());
-addEventListener('hashchange',()=>{show();(location.hash.length>1?$('ask'):$('step1').querySelector('h1')).focus({preventScroll:true})});
+addEventListener('hashchange',()=>{show();(KINDS[location.hash.slice(1)]?$('ask'):$('step1').querySelector('h1')).focus({preventScroll:true})});
 show();
 }
 </script>
