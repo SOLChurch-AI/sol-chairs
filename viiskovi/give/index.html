@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1f4dc7">
+<meta name="robots" content="noindex">
+<title>Обід, снек і пальне для військових</title>
+<link rel="preconnect" href="https://donate.stripe.com">
+<style>
+@font-face{font-family:Big;font-weight:900;src:url(../big-cyr.woff2) format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:Big;font-weight:900;src:url(../big-lat.woff2) format('woff2');unicode-range:U+0000-00FF,U+2013-2014,U+2018-201E,U+2026}
+@font-face{font-family:Txt;font-weight:700;src:url(../txt-cyr.woff2) format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:Txt;font-weight:700;src:url(../txt-lat.woff2) format('woff2');unicode-range:U+0000-00FF,U+2013-2014,U+2018-201E,U+2026}
+:root{--blue:#1f4dc7;--deep:#173ca3;--yellow:#ffcf33;--black:#0c0c0c;--big:Big,"Arial Narrow",Impact,sans-serif;--txt:Txt,system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{background:var(--blue)}
+body{margin:0;min-height:100vh;color:#fff;font:700 18px/1.3 var(--txt);-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
+main{max-width:520px;margin:0 auto;padding:max(22px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(28px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+h1,p{margin:0}
+h1{font:900 clamp(44px,13.5vw,68px)/.92 var(--big);text-transform:uppercase}
+h1:focus{outline:none}
+.list{display:grid;gap:14px;margin-top:22px}
+a{color:inherit;text-decoration:none}
+a:focus-visible,button:focus-visible{outline:4px solid #fff;outline-offset:3px}
+.kind{display:grid;grid-template-columns:42% 1fr;align-items:center;gap:16px;height:clamp(132px,21vh,178px);background:var(--yellow);color:var(--black);padding:12px 16px}
+.kind span:first-child{height:100%;background:center/contain no-repeat}
+.kind b{display:block;font:900 clamp(38px,11vw,54px)/.9 var(--big);text-transform:uppercase}
+.kind small{display:block;margin-top:8px;font-size:18px;line-height:1.15}
+.kind:active,.qty:active{background:#fff}
+.back{display:inline-block;margin:-8px 0 6px -4px;padding:10px 12px 10px 4px;font-size:19px}
+.pic{height:clamp(120px,21vh,190px);margin:14px 0 0;background:center bottom/contain no-repeat;position:relative;z-index:1;margin-bottom:-7px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px;background:var(--black);border:3px solid var(--black);margin-inline:-16px}
+.qty{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:clamp(108px,15.5vh,134px);background:var(--yellow);color:var(--black);text-align:center;padding:10px 6px}
+.qty b{font:900 clamp(56px,17vw,80px)/.82 var(--big)}
+.qty span{margin-top:8px;font-size:19px;line-height:1.1}
+.qty.other b{font-size:clamp(34px,9.5vw,46px);line-height:.95;text-transform:uppercase}
+.note{margin-top:16px;font-size:17px}
+.trial{background:var(--black);color:#fff;padding:9px 12px;margin-bottom:18px;font-size:16px;line-height:1.2}
+dialog{width:min(440px,calc(100vw - 32px));border:0;padding:24px;background:#fff;color:var(--black);font:inherit}
+dialog::backdrop{background:rgba(12,12,12,.72)}
+dialog b{display:block;font:900 clamp(44px,13vw,60px)/.9 var(--big);margin-bottom:14px}
+button{font:700 20px/1 var(--txt);width:100%;min-height:54px;margin-top:20px;border:0;background:var(--black);color:#fff;cursor:pointer}
+</style>
+</head>
+<body>
+<main>
+ <p class="trial" id="trial">Проба. Оплату ще не підключено, гроші не знімаються.</p>
+ <section id="step1">
+  <h1 tabindex="-1">Що подаруєте військовим?</h1>
+  <nav class="list" id="kinds"></nav>
+ </section>
+ <section id="step2" hidden>
+  <a class="back" href="#">← Назад</a>
+  <h1 tabindex="-1" id="ask"></h1>
+  <div class="pic" id="pic"></div>
+  <nav class="grid" id="qtys"></nav>
+  <p class="note">Далі Apple Pay, Google Pay або картка через Stripe.</p>
+ </section>
+ <dialog id="dlg"><b id="dq"></b><p id="dt"></p><button type="button" id="ok">Зрозуміло</button></dialog>
+</main>
+<script>
+{
+/* Stripe Payment Links: one per amount, plus "other" with the quantity stepper on Stripe's page.
+   While a link is empty the page stays in trial mode and takes no money. */
+const QTY=[5,10,20,30,50];
+const KINDS={
+ obid:{name:'Обід',price:2,img:'meal.webp',sub:'$2 за один',ask:'Скільки обідів?',w:['обід','обіди','обідів'],links:{}},
+ snek:{name:'Снек',price:2,img:'snack.webp',sub:'2 кави й локшина, $2',ask:'Скільки снеків?',w:['снек','снеки','снеків'],links:{}},
+ palne:{name:'Пальне',price:7,img:'fuel.webp',sub:'$7 за галон',ask:'Скільки галонів?',w:['галон','галони','галонів'],links:{}}
+};
+const $=id=>document.getElementById(id);
+const word=(n,w)=>{const a=n%10,b=n%100;return a===1&&b!==11?w[0]:a>1&&a<5&&(b<12||b>14)?w[1]:w[2]};
+const live=Object.values(KINDS).every(k=>[...QTY,'other'].every(q=>k.links[q]));
+$('trial').hidden=live;
+$('kinds').innerHTML=Object.entries(KINDS).map(([id,k])=>`<a class="kind" href="#${id}"><span style="background-image:url(${k.img})"></span><span><b>${k.name}</b><small>${k.sub}</small></span></a>`).join('');
+function show(){
+ const id=location.hash.slice(1),k=KINDS[id],first=!k;
+ $('step1').hidden=!first;$('step2').hidden=first;
+ if(k){
+  $('ask').textContent=k.ask;$('pic').style.backgroundImage=`url(${k.img})`;
+  $('qtys').innerHTML=QTY.map(q=>`<a class="qty" data-q="${q}" href="${k.links[q]||'#'+id}"><b>${q}</b><span>${word(q,k.w)}, $${q*k.price}</span></a>`).join('')
+   +`<a class="qty other" data-q="other" href="${k.links.other||'#'+id}"><b>Інша<br>кількість</b></a>`;
+ }
+ scrollTo(0,0);
+}
+$('qtys').addEventListener('click',e=>{
+ const a=e.target.closest('.qty');if(!a||live)return;
+ e.preventDefault();
+ const k=KINDS[location.hash.slice(1)],q=a.dataset.q;
+ $('dq').textContent=q==='other'?'Інша кількість':`${q} ${word(+q,k.w)} = $${q*k.price}`;
+ $('dt').textContent=q==='other'?'Тут відкриється сторінка Stripe, де можна вибрати будь-яку кількість і заплатити через Apple Pay.':'Тут одразу відкриється сторінка Stripe з цією сумою і кнопкою Apple Pay.';
+ $('dlg').showModal();
+});
+$('ok').addEventListener('click',()=>$('dlg').close());
+addEventListener('hashchange',()=>{show();(location.hash.length>1?$('ask'):$('step1').querySelector('h1')).focus({preventScroll:true})});
+show();
+}
+</script>
+</body>
+</html>

@@ -37,10 +37,11 @@ h1{left:calc(5*var(--u));top:calc(4.7*var(--u));color:#fff;font:900 calc(5*var(-
 .price li{flex:1;display:flex;justify-content:space-between;align-items:center}
 .price li+li{border-top:calc(.14*var(--u)) solid var(--black)}
 .price b{font:900 calc(2.15*var(--u))/1 var(--big)}
-</style>
+.qr img{display:block;width:100%;height:100%}.trial{left:calc(5*var(--u));top:calc(1.4*var(--u));background:var(--black);color:#fff;padding:calc(.35*var(--u)) calc(.8*var(--u));font-size:calc(1.5*var(--u));line-height:1}</style>
 </head>
 <body>
 <div id="screen"><div id="stage">
+ <p class="trial">Проба, суми вигадані</p>
  <h1>Обід, снек і пальне<br>для військових</h1>
  <div class="scene" role="img" aria-label="Борщ із хлібом, дві кави з локшиною і каністра наповнюються фарбою в міру збору">
    <img src="blue.webp" alt="">
@@ -52,7 +53,7 @@ h1{left:calc(5*var(--u));top:calc(4.7*var(--u));color:#fff;font:900 calc(5*var(-
    <p class="plus" style="left:85.8%;top:2.5%"></p>
   </div>
  <p class="sum"><b id="sum"></b><span id="goal"></span></p>
- <div class="qr">Проба:<br>тут буде<br>QR-код</div>
+ <div class="qr"><img src="qr.svg" alt="QR-код: сторінка пожертви"></div>
  <div class="nums">
   <div><b></b><span></span></div><div><b></b><span></span></div><div><b></b><span></span></div>
  </div>
