@@ -47,7 +47,7 @@ async function refresh() {
       after = c.id;
       ts = Math.max(ts, c.created);
       if (c.metadata?.campaign !== CAMPAIGN || !KINDS[c.metadata.category]) continue;
-      if (c.status === 'succeeded' && c.paid) next.set(c.id, [c.metadata.category, c.amount - (c.amount_refunded || 0)]);
+      if (c.status === 'succeeded' && c.paid) next.set(c.id, [c.metadata.category, c.amount - (c.amount_refunded || 0), c.created]);
       else next.delete(c.id);
     }
   } while (page.has_more && page.data.length);
@@ -70,6 +70,12 @@ async function totals() {
     out.kinds[k] = { units: Math.floor(sum / KINDS[k].price), card: card[k], cash: cash[k] };
   }
   return out;
+}
+
+// The latest single gifts, oldest first, so the screen can show each one. The key is a hash, never a Stripe id.
+function gifts() {
+  return [...paid].filter(([, g]) => g[1] > 0).sort((a, b) => a[1][2] - b[1][2]).slice(-200)
+    .map(([id, [kind, cents]]) => [crypto.createHash('sha256').update(id).digest('hex').slice(0, 12), kind, cents]);
 }
 
 let fails = [], queue = Promise.resolve();
@@ -113,7 +119,8 @@ http.createServer(async (req, res) => {
     if (!STRIPE_KEY) return send(503, { error: 'no_key' });
     if (path === '/totals' && req.method === 'GET') {
       const t = await totals();
-      return send(200, { cents: t.cents, at: t.at, kinds: Object.fromEntries(NAMES.map(k => [k, t.kinds[k].units])) });
+      return send(200, { cents: t.cents, at: t.at, kinds: Object.fromEntries(NAMES.map(k => [k, t.kinds[k].units])),
+        sums: Object.fromEntries(NAMES.map(k => [k, t.kinds[k].card + t.kinds[k].cash])), gifts: gifts() });
     }
     if (path === '/cash' && req.method === 'POST') {
       const b = await body(req).catch(() => ({}));
