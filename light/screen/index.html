@@ -1,0 +1,184 @@
+<!doctype html><html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Поділися світлом!</title><style>
+@font-face{font-family:Arch;src:url(../archivo.woff2) format('woff2');font-weight:100 900;font-stretch:62% 125%;unicode-range:U+0000-00FF,U+2013-2014,U+2018-201E}
+@font-face{font-family:Cyr;src:url(../on900.woff2) format('woff2');font-weight:800 900;unicode-range:U+0400-045F,U+0490-0491}
+@font-face{font-family:Cyr;src:url(../on600.woff2) format('woff2');font-weight:400 700;unicode-range:U+0400-045F,U+0490-0491}
+@font-face{font-family:Inst;src:url(../inst.woff2) format('woff2');font-style:italic;unicode-range:U+0000-00FF,U+2013-2014,U+2018-201E}
+@font-face{font-family:Inst;src:url(../pf.woff2) format('woff2');font-style:italic;size-adjust:84%;unicode-range:U+0400-045F,U+0490-0491}
+/* LED 2560x1280: 1cqw = 25.6px. Text and QR stay inside 5cqw (128px) on every side. */
+:root{color-scheme:light;--blue:#1643c8;--deep:#0c2478;--yellow:#ffc922;--big:Arch,Cyr,"Arial Black",sans-serif;--it:Inst,Georgia,serif}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:#fff;color:var(--deep);overflow-x:clip}
+h1,p{margin:0}
+#screen{display:grid;place-items:center;background:#000}
+#stage{position:relative;container-type:inline-size;width:min(100vw,200vh);aspect-ratio:2/1;overflow:hidden;background:var(--blue);color:#fff;font:600 1.9cqw/1.2 Arch,Cyr,sans-serif}
+#stage>*{position:absolute}
+#c{left:0;top:0;width:100%;height:100%}
+.yel{left:60.62cqw;top:.7cqw;margin-top:-.7cqw;width:39.42cqw;height:23.22cqw;fill:var(--yellow);overflow:visible}
+h1{left:4.8cqw;top:4.3cqw;font:900 7.4cqw/1.02 var(--big);letter-spacing:-.015em;white-space:nowrap}
+.verse{left:5cqw;top:20cqw;font:italic 3.1cqw/1 var(--it)}
+.logo{left:64.4cqw;top:5cqw;width:9.4cqw;fill:var(--deep)}
+.sum{left:64.4cqw;top:13.6cqw;color:var(--deep)}.sum b{display:block;font:900 3.1cqw/1 var(--big);letter-spacing:-.04em;font-variant-numeric:tabular-nums;margin-left:-.1cqw}
+.sum i{display:block;font:italic 2.5cqw/1.15 var(--it);margin-top:.25cqw}
+.qr{left:80cqw;top:5cqw;width:15cqw;color:var(--deep)}.qr svg{display:block;width:17.727cqw;margin:-1.364cqw}
+.t{top:27.4cqw;height:13.6cqw;white-space:nowrap}
+.now{position:absolute;left:0;top:0;transform-origin:0 50%;opacity:0;visibility:hidden;transition:opacity .25s}
+.now b{display:block;font:900 5cqw/1 var(--big);letter-spacing:-.035em;font-variant-numeric:tabular-nums}
+.now i{display:block;font:italic 3cqw/1 var(--it);margin-top:.1cqw}
+.t p{position:absolute;left:0;bottom:0;font:600 1.9cqw/1 Arch,Cyr,sans-serif;display:flex;align-items:baseline;gap:.45em;transform-origin:0 100%;transition:transform .35s}
+.t p b{font:900 3.3cqw/1 var(--big);letter-spacing:-.035em;color:var(--yellow)}
+.t.total .now,.t.gift .now{opacity:1;visibility:visible}
+.t.gift .now{background:#fff;color:var(--deep);padding:.75cqw 1.3cqw .95cqw;margin:-.75cqw 0 0 -.2cqw;animation:pop .45s cubic-bezier(.2,.9,.25,1)}
+@keyframes pop{from{transform:scale(.7)}}
+.t.price p{transform:translateY(-2.6cqw) scale(1.75)}.t.price p span{font-size:1.35cqw}
+.scan{left:64.4cqw;top:17.2cqw;font:900 2.15cqw/1 var(--big);letter-spacing:-.02em;color:var(--deep)}
+@media(prefers-reduced-motion:reduce){.t.gift .now{animation:none}}
+.cap{top:42.5cqw;font:600 2cqw/1.2 Arch,Cyr,sans-serif;letter-spacing:-.01em;white-space:nowrap}
+#demo{left:0;bottom:0;padding:.3em .7em;background:var(--deep);font-size:1.1cqw}
+html,body{height:100%;background:#000}#screen{height:100%}</style></head><body><div id="screen"><div id="stage">
+<canvas id="c" aria-hidden="true"></canvas>
+<svg class="yel" viewBox="0 0 73 43" preserveAspectRatio="none" aria-hidden="true"><path d="M73 0L1 0L1 1L1 1L1 2L1 2L1 3L1 3L1 4L1 4L1 5L1 5L1 6L1 6L1 7L0 7L0 8L0 8L0 9L0 9L0 10L0 10L0 11L0 11L0 12L1 12L1 13L1 13L1 14L1 14L1 15L1 15L1 16L1 16L1 17L1 17L1 18L2 18L2 19L2 19L2 20L2 20L2 21L2 21L2 22L2 22L2 23L1 23L1 24L1 24L1 25L1 25L1 26L1 26L1 27L1 27L1 28L1 28L1 29L1 29L1 30L0 30L0 31L0 31L0 32L0 32L0 33L0 33L0 34L0 34L0 35L1 35L1 36L1 36L1 37L1 37L1 38L1 38L1 39L1 39L1 40L1 40L1 41L1 41L1 42L1 42L1 43L1 43L2 43L2 43L3 43L3 43L4 43L4 43L5 43L5 43L6 43L6 43L7 43L7 43L8 43L8 43L9 43L9 44L10 44L10 44L11 44L11 44L12 44L12 44L13 44L13 44L14 44L14 44L15 44L15 44L16 44L16 43L17 43L17 43L18 43L18 43L19 43L19 43L20 43L20 43L21 43L21 43L22 43L22 42L23 42L23 42L24 42L24 42L25 42L25 42L26 42L26 42L27 42L27 42L28 42L28 42L29 42L29 42L30 42L30 43L31 43L31 43L32 43L32 43L33 43L33 43L34 43L34 43L35 43L35 43L36 43L36 43L37 43L37 43L38 43L38 43L39 43L39 44L40 44L40 44L41 44L41 44L42 44L42 44L43 44L43 44L44 44L44 44L45 44L45 43L46 43L46 43L47 43L47 43L48 43L48 43L49 43L49 43L50 43L50 43L51 43L51 43L52 43L52 43L53 43L53 42L54 42L54 42L55 42L55 42L56 42L56 42L57 42L57 42L58 42L58 42L59 42L59 42L60 42L60 43L61 43L61 43L62 43L62 43L63 43L63 43L64 43L64 43L65 43L65 43L66 43L66 44L67 44L67 44L68 44L68 44L69 44L69 44L70 44L70 44L71 44L71 44L72 44L72 44L73 44Z"/></svg>
+<h1 data-t="h"></h1><p class="verse" data-t="v"></p>
+<svg class="logo" aria-label="SOL Church" role="img" fill="#fff"  viewBox="0 0 1368 407" xmlns="http://www.w3.org/2000/svg"><path d="M113.663 121.772C108.629 121.845 83.0695 122.939 81.0233 121.132C80.9166 114.412 80.8099 107.691 80.7033 100.972C80.7063 75.2279 85.8081 37.6078 64.3833 33.1318C23.2471 24.5372 39.041 100.033 45.5033 120.492C63.2893 176.8 94.7625 220.756 110.143 280.812C119.016 315.456 115.574 354.443 97.9833 376.492C83.7131 394.377 48.1339 399.829 25.9833 385.132C13.5965 376.912 5.73861 363.255 1.98327 346.412C1.55661 341.612 1.12994 336.811 0.703272 332.012C0.596605 318.36 0.489939 304.704 0.383272 291.052C0.382872 287.583 -0.813528 279.037 1.02327 276.972C12.0089 276.972 22.9977 276.972 33.9833 276.972C33.6885 307.263 28.5501 350.092 47.7433 361.452C51.2575 363.532 57.8685 364.373 62.7833 363.052C81.7237 357.96 84.4645 332.461 80.0633 308.652C66.8295 237.06 32.1369 190.656 11.9033 125.932C2.90741 97.1546 -1.25113 52.1239 13.8233 26.4119C30.7978 -2.54146 78.0883 -11.5095 100.543 19.0519C117.318 41.8825 113.765 82.2932 113.663 121.772Z"></path><path d="M244.543 0.812012C246.997 9.45068 249.45 18.092 251.903 26.732C257.087 43.3333 262.598 59.8213 269.183 75.372C286.81 116.992 308.629 150.196 332.863 184.492C332.757 184.705 332.65 184.919 332.543 185.132C329.333 188.999 313.254 192.837 307.583 195.052C284.013 204.257 258.329 210.805 230.783 216.172C226.503 217.005 198.145 220.899 195.903 219.052C193.738 214.795 195.787 206.323 195.903 201.452C196.263 186.451 197.083 171.049 199.423 157.292C201.023 143.747 202.623 130.197 204.223 116.652C211.147 84.832 220.022 56.4667 231.423 29.6121C235.613 19.7441 239.086 9.50535 244.543 0.812012Z"></path><path d="M477.183 354.412C477.183 365.93 477.183 377.453 477.183 388.972C446.999 388.972 416.807 388.972 386.623 388.972C383.858 381.034 385.983 362.569 385.983 352.812C385.877 326.254 385.77 299.689 385.663 273.132C385.877 183.753 386.09 94.349 386.303 4.97168C397.715 4.97168 409.131 4.97168 420.543 4.97168C420.757 121.44 420.97 237.942 421.183 354.412C439.849 354.412 458.518 354.412 477.183 354.412Z"></path><path d="M747.263 16.172C777.77 15.2307 766.714 51.7774 758.143 66.412C748.971 82.5174 739.795 98.6267 730.623 114.732C718.784 150.781 706.942 186.841 695.103 222.892C690.196 237.824 685.29 252.76 680.383 267.692C677.942 274.655 673.714 282.168 673.663 290.732C673.983 290.519 674.303 290.305 674.623 290.092C679.53 281.452 684.436 272.811 689.343 264.172C701.274 243.96 712.58 224.145 725.823 205.612C730.68 198.813 740.122 183.52 753.663 189.292C762.971 193.259 765.235 208.4 762.943 221.932C760.702 235.159 759.299 247.283 756.223 259.372C753.884 268.565 749.703 278.485 749.503 288.812C756.743 283.085 761.932 272.935 767.423 265.452C777.555 252.12 787.691 238.784 797.823 225.452C801.296 219.793 800.354 209.912 804.223 204.652C808.434 198.928 818.872 195.86 825.983 201.132C838.52 210.427 826.854 228.516 822.463 238.892C813.316 260.507 806.576 283.005 800.383 308.012C797.976 317.727 794.095 333.204 797.503 344.812C797.61 344.812 797.716 344.812 797.823 344.812C806.932 343.572 813.49 332.896 817.983 326.572C832.507 306.135 843.827 281.613 852.863 255.852C857.442 242.799 858.758 218.179 874.623 216.492C884.619 215.429 893.267 224.935 891.263 235.692C887.58 255.464 876.223 286.721 882.943 310.252C891.91 309.477 904.682 287.648 909.183 280.492C930.42 246.724 946.855 205.809 966.143 170.092C971.614 159.961 983.915 124.353 1000.06 127.852C1019.48 132.06 1007.99 155.448 1003.26 166.892C993.591 190.288 984.964 214.515 975.423 238.572C969.848 252.629 963.5 267.7 959.743 283.052C960.703 282.199 961.663 281.345 962.623 280.492C967.156 270.155 977.296 261.008 984.063 252.332C999.42 232.639 1016.73 215.367 1034.3 197.932C1040.88 191.412 1054.04 174.357 1067.58 184.492C1075.03 190.064 1073.95 201.513 1068.86 208.492C1059.56 221.244 1050.98 234.309 1044.86 250.412C1043.18 254.835 1038.65 262.776 1041.34 268.972C1051.4 270.761 1061.02 258.456 1065.34 252.652C1071.61 244.245 1074.6 232.916 1080.06 223.532C1089.9 206.623 1100.3 189.887 1115.58 178.412C1124.17 171.963 1144.48 160.031 1157.82 170.412C1165.47 176.36 1163.96 189.749 1156.86 195.052C1150.97 199.453 1138.28 196.957 1131.9 200.812C1108.96 214.681 1092.67 243.296 1081.98 269.292C1077.74 279.607 1073.09 291.499 1073.02 305.132C1072.97 314.549 1073.07 326.473 1084.22 324.332C1102.68 320.787 1128.4 292.752 1138.94 279.532C1155.45 258.827 1173.15 238.727 1187.58 215.852C1198.36 196.76 1209.13 177.663 1219.9 158.572C1226.73 146.52 1233.56 134.464 1240.38 122.412C1244.07 116.14 1248.3 109.855 1250.94 102.572C1260.28 76.8867 1267.4 49.944 1280.7 28.332C1285.26 20.9294 1295.82 11.3107 1307.58 18.412C1328.69 31.1534 1305.69 68.5787 1298.3 81.132C1292.01 92.0107 1285.72 102.893 1279.42 113.772C1266.62 152.701 1253.82 191.643 1241.02 230.572C1236.44 244.437 1231.85 258.307 1227.26 272.172C1225.3 277.784 1220.92 286.103 1221.18 292.012C1221.5 291.905 1221.82 291.799 1222.14 291.692C1237.51 262.935 1254 234.088 1272.38 208.172C1277.23 201.339 1287.69 184.06 1301.18 188.972C1310.46 192.348 1314 206.029 1311.74 219.692C1309.15 235.38 1307.41 250.308 1303.74 264.812C1301.61 272.277 1299.48 279.745 1297.34 287.212C1298.91 287.396 1299.06 287.436 1300.22 286.892C1315.37 266.733 1330.52 246.569 1345.66 226.412C1349.81 220.763 1354.34 208.945 1363.58 208.812C1375.01 216.591 1360.41 229.637 1355.26 236.652C1336.7 261.396 1318.14 286.148 1299.58 310.892C1296.27 315.403 1282.49 338.073 1275.9 336.492C1266.81 334.307 1271.94 317.803 1273.66 309.932C1276.33 295.107 1279 280.277 1281.66 265.452C1284.22 253.691 1287.02 242.364 1287.1 228.652C1286.25 228.972 1285.4 229.292 1284.54 229.612C1276.54 242.197 1268.54 254.787 1260.54 267.372C1244.12 294.569 1227.69 321.775 1211.26 348.972C1207.06 355.848 1190.88 387.089 1185.66 389.292C1181.96 390.467 1178.73 388.297 1177.66 385.772C1176.05 379.993 1179.34 372.697 1180.54 367.852C1183.32 355.693 1186.09 343.531 1188.86 331.372C1195.26 304.708 1201.66 278.036 1208.06 251.372C1213.08 232.28 1218.09 213.183 1223.1 194.092C1211.01 203.568 1203.12 220.04 1193.98 232.492C1181.22 249.885 1166.9 266.209 1153.66 283.052C1143.2 296.372 1131.66 310.249 1118.46 320.812C1106.71 330.213 1078.7 352.805 1062.46 331.372C1056.56 323.576 1053.55 307.455 1056.06 293.612C1056.92 288.917 1059.57 281.727 1058.62 277.292C1053.64 277.789 1050.26 281.464 1045.5 282.732C1040.09 284.175 1034.92 282.291 1032.06 280.172C1025.53 275.327 1023.96 263.807 1026.3 252.972C1026.86 250.369 1028.44 246.2 1027.26 243.052C1027.05 243.265 1026.84 243.479 1026.62 243.692C1018.94 247.177 1012.28 256.756 1006.46 262.572C989.543 279.495 973.712 297.765 959.743 317.612C955.554 323.564 942.53 348.84 937.663 350.892C923.842 355.02 928.826 332.161 930.623 324.012C934.675 305.645 937.575 287.385 942.783 269.932C945.983 257.987 949.183 246.037 952.383 234.092C951.85 234.199 951.316 234.305 950.783 234.412C937.466 261.943 920.599 289.101 902.463 312.172C897.99 317.863 887.063 332.34 875.263 325.612C864.807 319.651 866.504 305.049 863.103 291.692C862.463 291.692 861.823 291.692 861.183 291.692C857.983 296.811 854.783 301.932 851.583 307.052C841.219 323.572 830.762 342.224 815.743 354.092C810.006 358.625 796.639 365.663 787.903 359.212C780.318 353.611 778.336 338.217 780.543 324.652C782.57 311.533 784.596 298.411 786.623 285.292C788.33 276.332 790.036 267.371 791.743 258.412C791.636 258.412 791.53 258.412 791.423 258.412C785.719 261.284 781.692 270.299 777.983 275.372C767.104 289.771 756.222 304.173 745.343 318.572C742.476 322.472 733.934 338.212 727.103 336.492C718.435 334.309 723.512 317.228 725.183 309.612C731.14 282.448 735.251 255.543 739.263 226.732C730.122 234.692 722.312 251.864 715.583 262.572C696.707 292.607 678.856 323.563 660.223 354.092C653.504 365.184 646.782 376.28 640.063 387.372C637.831 390.253 632.059 390.323 630.143 387.052C627.664 384.375 629.547 377.268 630.463 373.612C633.13 361.88 635.796 350.144 638.463 338.412C645.503 309.401 652.544 280.383 659.583 251.372C664.596 232.387 669.61 213.396 674.623 194.412C662.692 202.349 653.088 222.652 644.223 234.412C622.295 263.497 599.504 292.228 573.503 317.292C563.443 326.989 537.37 349.972 518.143 335.532C505.084 325.723 505.375 299.381 510.143 280.492C520.102 241.039 537.41 203.897 563.903 180.652C571.919 173.619 595.028 159.579 609.023 170.092C616.676 175.841 616.24 189.421 608.703 195.052C602.846 199.427 590.444 196.635 584.063 200.492C560.506 214.729 544.158 243.565 533.183 270.252C529.846 278.368 516.1 320.455 531.263 324.332C540.478 326.688 548.58 318.257 553.343 315.052C572.004 302.491 587.334 284.64 601.023 267.052C614.67 249.519 628.996 232.157 641.023 212.972C651.902 193.56 662.784 174.143 673.663 154.732C682.835 138.52 692.011 122.304 701.183 106.092C703.956 97.772 706.73 89.4507 709.503 81.132C714.722 67.684 719.91 53.888 725.503 41.132C728.715 33.8067 732.326 24.9307 738.303 20.332C740.928 18.312 744.087 17.788 747.263 16.172Z"></path><path d="M188.543 129.132C189.497 130.275 187.233 149.183 186.623 152.812C183.151 173.483 183.269 197.672 183.103 220.332C169.558 221.399 156.009 222.465 142.463 223.532C142.463 223.639 142.463 223.745 142.463 223.852C142.463 223.959 142.463 224.065 142.463 224.172C142.677 224.172 142.89 224.172 143.103 224.172C156.969 227.797 170.838 231.425 184.703 235.052C188.749 271.705 196.462 302.256 208.703 330.092C213.61 339.051 218.517 348.012 223.423 356.972C226.09 360.917 228.757 364.865 231.423 368.812C224.654 364.823 218.967 357.265 214.143 351.212C198.991 332.196 184.889 314.068 173.183 291.052C169.77 282.945 166.357 274.837 162.943 266.732C164.67 278.649 169.189 290.661 173.183 300.972C185.223 332.051 198.431 358.78 217.343 382.572C222.677 387.797 228.01 393.025 233.343 398.252C236.65 400.599 239.957 402.945 243.263 405.292C243.05 405.292 242.837 405.292 242.623 405.292C236.907 407.827 218.702 404.607 213.183 403.372C180.67 396.096 167.397 384.881 150.463 362.412C137.598 345.34 127.849 328.209 121.983 303.532C109.306 250.195 143.443 195.291 162.943 164.332C170.405 152.485 177.671 137.64 188.543 129.132Z"></path><path d="M200.063 234.412C209.875 232.918 219.691 231.425 229.503 229.932C258.666 223.667 284.574 217.299 309.503 207.852C318.326 204.508 326.579 200.873 334.783 197.292C337.01 196.32 342.109 193.3 343.743 194.412C349.039 199.818 351.665 209.933 354.623 217.452C363.121 239.044 370.298 274.229 364.223 304.492C356.299 343.964 337.31 369.201 308.223 387.372C299.754 392.662 288.126 400.495 276.223 401.452C268.634 391.184 258.193 382.913 250.623 372.332C228.105 340.853 216.681 308.393 205.823 264.492C203.903 254.466 201.983 244.437 200.063 234.412Z"></path></svg>
+
+<p class="sum"><b id="sum"></b><i id="goal"></i></p><p class="scan" data-t="scan"></p>
+<div class="qr"><svg role="img" aria-label="QR code to give" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 39 39"><path stroke="currentColor" d="M3 3.5h7m2 0h4m3 0h5m1 0h2m2 0h7m-33 1h1m5 0h1m8 0h2m1 0h1m2 0h1m2 0h1m1 0h1m5 0h1m-33 1h1m1 0h3m1 0h1m1 0h2m2 0h1m1 0h2m3 0h4m1 0h1m1 0h1m1 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m1 0h1m2 0h2m4 0h1m1 0h1m2 0h3m1 0h1m1 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m1 0h3m1 0h5m2 0h5m2 0h1m1 0h3m1 0h1m-33 1h1m5 0h1m1 0h4m1 0h2m2 0h1m2 0h3m3 0h1m5 0h1m-33 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-25 1h1m1 0h1m1 0h1m1 0h1m1 0h1m2 0h4m1 0h1m-25 1h1m1 0h5m2 0h1m3 0h1m3 0h1m4 0h3m1 0h5m-31 1h3m2 0h1m4 0h1m2 0h1m2 0h1m1 0h2m1 0h3m2 0h2m1 0h2m1 0h1m-33 1h4m2 0h1m1 0h4m1 0h3m1 0h1m2 0h1m5 0h1m1 0h1m1 0h2m-32 1h1m2 0h3m3 0h1m1 0h1m1 0h1m2 0h1m1 0h1m2 0h5m2 0h5m-33 1h3m1 0h3m1 0h1m2 0h1m2 0h1m1 0h2m1 0h1m2 0h1m1 0h2m1 0h3m1 0h2m-31 1h2m1 0h1m3 0h5m1 0h1m1 0h5m1 0h1m1 0h2m2 0h1m1 0h2m-30 1h6m2 0h2m2 0h2m1 0h1m1 0h1m3 0h3m3 0h2m-31 1h1m2 0h2m2 0h1m1 0h2m1 0h1m1 0h1m3 0h3m1 0h1m1 0h3m2 0h1m-31 1h1m1 0h1m1 0h3m2 0h1m3 0h3m1 0h1m1 0h1m2 0h1m1 0h2m1 0h2m3 0h1m-32 1h1m2 0h1m3 0h2m2 0h1m6 0h2m2 0h1m1 0h3m1 0h2m1 0h1m-32 1h2m2 0h3m1 0h2m1 0h1m1 0h2m4 0h1m3 0h1m2 0h2m1 0h2m-31 1h2m1 0h2m2 0h4m9 0h2m3 0h7m-32 1h2m2 0h2m2 0h1m1 0h1m1 0h1m1 0h1m1 0h2m3 0h2m1 0h1m1 0h3m-30 1h2m2 0h2m1 0h1m2 0h2m1 0h4m1 0h2m1 0h1m1 0h1m1 0h2m2 0h1m2 0h1m-33 1h1m1 0h2m1 0h4m3 0h3m5 0h1m6 0h1m1 0h3m-32 1h1m1 0h1m1 0h2m1 0h2m2 0h2m1 0h1m1 0h1m1 0h1m2 0h3m1 0h6m-31 1h1m1 0h1m3 0h1m3 0h2m1 0h1m3 0h1m1 0h1m2 0h7m3 0h1m-25 1h2m3 0h2m1 0h5m3 0h1m3 0h1m1 0h3m-33 1h7m2 0h1m4 0h4m2 0h1m1 0h3m1 0h1m1 0h1m1 0h2m-32 1h1m5 0h1m1 0h1m1 0h1m3 0h3m3 0h5m3 0h5m-33 1h1m1 0h3m1 0h1m1 0h4m2 0h2m2 0h2m2 0h1m1 0h6m1 0h2m-33 1h1m1 0h3m1 0h1m1 0h3m1 0h1m1 0h2m1 0h4m1 0h2m1 0h1m2 0h1m1 0h3m-33 1h1m1 0h3m1 0h1m1 0h2m5 0h1m2 0h1m2 0h1m1 0h1m2 0h2m1 0h1m-30 1h1m5 0h1m3 0h3m2 0h1m2 0h4m6 0h3m-31 1h7m1 0h1m2 0h3m1 0h3m6 0h4m3 0h1"/></svg>
+</div>
+<div class="t" style="left:34.6cqw"><div class="now"><b></b><i></i></div><p><b>$2</b><span data-t="p1"></span></p></div>
+<div class="t" style="left:72.2cqw"><div class="now"><b></b><i></i></div><p><b>$7</b><span data-t="p2"></span></p></div>
+<p class="cap" style="left:5cqw" data-t="c1"></p><p class="cap" style="left:58.5cqw" data-t="c2"></p>
+<p id="demo" hidden>Demo: made-up numbers</p></div></div><script>{/* goal: null means "no goal yet": the picture keeps filling ever slower and never overflows.
+   Set a number to fill up to that goal. x = first column of the object on the 95-column board. */
+const G={"meal":["...........wwwwwwwwwwww.............................","......wwwwwwwwwwwwwwwwwwwwww........................","...wwwwwwwwddddddddddddwwwwwwww.....................",".wwwwwddddddddrgrrrrddgdddddwwwww...................","wwwwdddrgrrrrrwwgwgrrrrrrrodddwwww..................","wwwdrrrgrrrrrwwwwgwwrrrrrgrrrrdwww..................","wwwrrrorroorrrwwwwwrrrrrgrrrrrrwww..................","kwwwwrrrrrrgrrrrrrrroroorrrrrwwwwk...yyyyyyyyy......","wkkwwwwwrrrrrrrrrrrrrrrrrrwwwwwkks..ybbbbbbbbby.....","wwwkkkwwwwwwwwwwwwwwwwwwwwwwkkksss..yyyyyyyyyyz.....","wwwwwwkkkkkwwwwwwwwwwwwkkkkkssssss..yyyyyyyyzzzzz...",".wwwwwwwwwwkkkkkkkkkkkkwwwwssssss...yyyyyyyyzzzzzz..",".wwwwwwwwwwwwwwwwwwwwwwwwwwssssss...yyyyyyyyzzz.zzz.",".wwwwwwwwwwwwwwwwwwwwwwwwwwssssss...yyyyyyyyzzz..zz.","..wwwwwwwwwwwwwwwwwwwwwwwwssssss....yyyyyyyyzzz...zz","...wwwwwwwwwwwwwwwwwwwwwwwsssss.....yyyyyyyyzzz...zz","...wwwwwwwwwwwwwwwwwwwwwwwsssss.....yyyyyyyyzzz..zz.","....wwwwwwwwwwwwwwwwwwwwwsssss......yyyyyyyyzzz.zzz.",".....wwwwwwwwwwwwwwwwwwwsssss.......yyyyyyyyzzzzzz..","......wwwwwwwwwwwwwwwwwwssss........yyyyyyyyzzzzz...","........wwwwwwwwwwwwwwwsss..........yyyyyyyyzzz.....","..........kkkkkkkkkkkkkk............yyyyyyyyzzz.....","..........ssssssssssssss.............yyyyyyyzz......"],"fuel":[".........gggggggggggg..","........wgkkkkkkggggkk.","..kkkk..gk.......ggkkkk","wkkkkk.ggk......wggkkkk","wkkkkkwgggggggwggggkkkk",".kgggggggggggggggggkkkk","..gggggggggggggggggkkkk",".ggggggggggggggggggkkkk","wgggggggggggggggggggkkk","ggggkgggggggggggggkgkkk","gggggkgggggggggggkwkkkk","ggggggkkggggggggkkgkkkk","gggggggkkggggggkkggkkkk","gggggggkkkkkkkkkwggkkkk","gggggggkkwggggkwgggkkkk","gggggggkkgggggkwgggkkkk","gggggggkkgggggkwgggkkkk","gggggggkkgggggkwgggkkkk","gggggggkkgggggkwgggkkkk","gggggggkkgggggkkgggkkkk","gggggggkkkkkkkkkgggkkkk","ggggggkkkkkkkkkkgggkkkk","gggggkkwgggggggkkggkkkk","gggggkwgggggggggkkgkkkk","ggggkwgggggggggggkkgkkk","ggggwgggggggggggggggkkk","gggggggggggggggggggkkkk","gggggggggggggggggggkkkk",".gggggggggggggggggkkkkg","..kkkkkkkkkkkkkkkkkkkg."]};
+/* FULL: how full the pictures are before the first gift. Totals appear only from SHOW_SUM dollars and SHOW_UNITS pieces. */
+const FULL=.88,SHOW_SUM=500,SHOW_UNITS=100,GIFT_MS=6000;
+const K=[
+ {id:'lunch',art:'meal',x:0,goal:null,pace:1500,price:2,c:{w:'#ffffff',s:'#c9d5f5',k:'#93a8e6',r:'#f0402c',d:'#b3241a',g:'#7fd13b',o:'#ff9a3c',y:'#ffc922',z:'#e39a00',b:'#6b3a1c'}},
+ {id:'fuel',art:'fuel',x:99,goal:null,pace:430,price:7,c:{w:'#e4f7b8',g:'#6cc644',k:'#2f8a3c'}}];
+const TXT={
+ uk:{h:'Поділися\nсвітлом!',v:'Матвія 5:16',p1:'один обід',p2:'за галон',c1:'Гаряча їжа під час блекаутів',c2:'Пальне для генераторів, логістика',s:'зібрано',scan:'Відскануй',of:'зібрано з $',
+  w:[['обід','обіди','обідів'],['галон','галони','галонів']],pl:n=>{const a=n%10,b=n%100;return a===1&&b!==11?0:a>1&&a<5&&(b<12||b>14)?1:2}},
+ en:{h:'Share\nyour light!',v:'Matthew 5:16',p1:'one lunch',p2:'per gallon',c1:'Hot meals during blackouts',c2:'Fuel for generators, logistics',s:'raised so far',scan:'Scan to give',of:'raised of $',
+  w:[['lunch','lunches'],['gallon','gallons']],pl:n=>n===1?0:1}};
+let T=TXT.uk;
+const $=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)];
+const N=all('.t'),cv=$('#c'),cx=cv.getContext('2d');
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const f=n=>String(Math.round(n)).replace(/\B(?=(\d{3})+$)/g,',');
+const word=(n,i)=>T.w[i][T.pl(n)];
+const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),mix=(a,b,t)=>a.map((v,i)=>Math.round(v+(b[i]-v)*t)),css=a=>`rgb(${a})`;
+let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+/* every picture cell gets a rank, bottom rows first with a little scatter */
+K.forEach(k=>{
+ const g=G[k.art],h=g.length;k.cells=[];k.h=h;
+ g.forEach((row,j)=>[...row].forEach((ch,i)=>{
+  if(ch=='.')return;
+  const col=k.c[ch];
+  const rgb=hex(col);k.cells.push({x:k.x+i,y:30-h+j,rgb,css:css(rgb),ghost:css(mix([52,94,218],rgb,.2)),o:(h-j)/h+(rnd()-.5)*.16,on:0,s:0,e:0,z:rnd()*6.28})}));
+ k.cells.sort((a,b)=>a.o-b.o);k.cells.forEach((c,i)=>{c.th=(i+1)/k.cells.length});
+ k.v=k.to=k.from=0;k.add=0;k.sweep=-1e9;k.rings=[];k.rain=[];k.until=0});
+const level=(k,v)=>k.goal?Math.min(1,v/k.goal):FULL+(.99-FULL)*(1-Math.exp(-v/k.pace));
+let W=0,U=0,back=null;
+function size(){
+ const w=Math.round(cv.clientWidth*Math.min(2,devicePixelRatio||1));if(!w||w===W)return;
+ W=w;cv.width=w;cv.height=Math.round(w/2);U=w/100;
+ back=document.createElement('canvas');back.width=cv.width;back.height=cv.height;const b=back.getContext('2d');
+ b.fillStyle='rgba(255,255,255,.05)';const own=new Set();K.forEach(k=>k.cells.forEach(c=>own.add(c.x+','+c.y)));
+ for(let y=-46;y<47;y++)for(let x=-10;x<177;x++)if(!own.has(x+','+y))cell(b,x,y);
+ K.forEach(k=>k.cells.forEach(c=>{b.fillStyle=c.ghost;cell(b,c.x,c.y)}));
+}
+const S=.54,X0=5,Y0=24.82;                     /* cell size and board origin, in cqw */
+function cell(g,x,y,m=.08){const a=(X0+(x+m)*S)*U,b=(Y0+(y+m)*S)*U,s=(1-2*m)*S*U;g.beginPath();g.roundRect?g.roundRect(a,b,s,s,s*.18):g.rect(a,b,s,s);g.fill()}
+function paint(now){
+ requestAnimationFrame(paint);size();if(!W)return;
+ cx.clearRect(0,0,cv.width,cv.height);cx.drawImage(back,0,0);
+ K.forEach(k=>{k.rings=k.rings.filter(r=>now-r<2600);k.rings.forEach(r0=>{const a=(now-r0)/2600;if(a<=0)return;
+  const ox=k.x+(k.id=='lunch'?24:11),R=a*150;
+  for(let y=-46;y<47;y++)for(let x=-10;x<177;x++){const q=Math.abs(Math.hypot(x-ox,y-18)-R);if(q<9){cx.fillStyle=`rgba(255,236,170,${((1-q/9)*.5*(1-a)).toFixed(3)})`;cell(cx,x,y)}}})});
+ if(!still)[[10,6,0],[17,5,2],[24,6,4],[41,13,1]].forEach(([x,b,p])=>{for(let j=1;j<=6;j++){const h=(j+now/420+p)%6,al=Math.sin(h/6*3.14)*.42;
+  cx.fillStyle=`rgba(255,255,255,${al.toFixed(3)})`;cell(cx,x+Math.round(Math.sin(h*1.1+p)*1.2),Math.round(b-h))}});
+ K.forEach(k=>{
+  const sw=(now-k.sweep)/900*(k.h+10)-5;       /* a light wave runs up the picture after each gift */
+  k.cells.forEach(c=>{
+   if(!c.on||now<c.s)return;
+   let y=c.y,w=0;
+   if(now<c.e){const t=(now-c.s)/(c.e-c.s);y=30-k.h-4+(c.y-(30-k.h-4))*t*t;w=.35}
+   else{w=Math.max(0,1-(now-c.e)/550)*.85;if(c.hit)w=Math.max(w,1-(now-c.hit)/900);const d=Math.abs((30-c.y)-sw);if(d<3)w=Math.max(w,(1-d/3)*.6);
+    if(!still)w=Math.max(w,(Math.sin(now/1700+c.z*9)-.985)*14)}
+   cx.fillStyle=w>.01?css(mix(c.rgb,c.rgb[2]>200?[255,214,74]:[255,255,255],Math.min(1,w))):c.css;cell(cx,c.x,y)});
+  k.rain=k.rain.filter(d=>{if(now>=d.e){d.c.hit=d.e;return false}
+   if(now>=d.s){const t=(now-d.s)/(d.e-d.s),y0=30-k.h-6,y=y0+(d.c.y-y0)*t*t;
+    cx.fillStyle='rgba(255,201,34,.35)';cell(cx,d.c.x,y-1.5,.2);cx.fillStyle='#ffd95a';cell(cx,d.c.x,y,-.06)}
+   return true})});
+}
+/* every gift drops cells into its picture: 20 for five lunches, up to 170 for the largest gifts */
+function rain(k,n){
+ if(still)return;
+ const now=performance.now(),on=k.cells.filter(c=>c.on),m=Math.min(170,Math.round(13+n*.3+2.5*Math.sqrt(n))),span=Math.min(2300,m*34);
+ for(let i=0;i<m&&k.rain.length<400;i++){const c=on[Math.floor(Math.random()*on.length)],s=now+span*i/m+Math.random()*80;k.rain.push({c,s,e:s+420+(c.y+k.h-26)*13})}
+}
+/* light the cells that the new total has earned; they drop in from above */
+function fill(k,quiet){
+ const now=performance.now(),p=level(k,k.to),q=k.cells.filter(c=>!c.on&&c.th<=p);
+ k.cells.forEach(c=>{if(c.th>p)c.on=0});
+ const span=Math.min(1700,q.length*38);
+ q.forEach((c,i)=>{c.on=1;if(still){c.s=c.e=0;return}c.s=now+span*i/q.length+Math.random()*90;c.e=c.s+260+(c.y-26+k.h)*9});
+ if(!quiet&&!still){k.sweep=now+(q.length?span+350:0);if(!k.rings.length||now-k.rings[k.rings.length-1]>600)k.rings.push(now)}
+}
+const M={v:0,to:0,from:0};let t0=0,run=false;
+function draw(){
+ const now=performance.now();
+ K.forEach((k,i)=>{
+  const gift=now<k.until&&k.add>0,tot=!gift&&k.to>=SHOW_UNITS,[b,w]=N[i].querySelector('.now').children,m=gift?'gift':tot?'total':'price';
+  if(gift){b.textContent='+'+f(k.add);w.textContent=word(k.add,i)+', $'+f(k.add*k.price)}
+  else if(tot){b.textContent=f(k.v);w.textContent=word(Math.round(k.v),i)}
+  if(k.m!==m){N[i].classList.remove('gift','total','price');N[i].classList.add(m);k.m=m}});
+ const s=M.to>=SHOW_SUM;$('#sum').textContent=s?'$'+f(M.v):'';$('.sum').hidden=!s;$('.scan').hidden=s;
+}
+const goals=K.every(k=>k.goal)?K.reduce((a,k)=>a+k.goal*k.price,0):0;
+function lang(l){T=TXT[l];document.documentElement.lang=l;all('[data-t]').forEach(e=>{e.innerText=T[e.dataset.t]});
+ $('#goal').textContent=goals?T.of+f(goals):T.s;draw()}
+function tick(now){
+ const d=still?1:Math.max(0,Math.min(1,(now-t0)/1900)),e=1-(1-d)**3;
+ [...K,M].forEach(k=>{k.v=d>=1?k.to:k.from+(k.to-k.from)*e});
+ draw();if(d<1)requestAnimationFrame(tick);else run=false;
+}
+function go(){[...K,M].forEach(k=>{k.from=k.v});t0=performance.now();if(!run){run=true;requestAnimationFrame(tick)}}
+/* show new totals; a rise shows "+10 lunches" above the picture */
+function set(units,dollars,quiet){
+ let changed=dollars!==M.to;M.to=dollars;
+ K.forEach((k,i)=>{
+  const n=units[k.id]-k.to;if(!n)return;
+  changed=true;k.to=units[k.id];fill(k,quiet||n<0);
+  if(n<0||quiet){if(n<0){k.add=0;k.until=0}return}
+  const t=performance.now();if(t-k.a0>4000||!k.add||t>k.until){k.add=0;k.a0=t}
+  k.add+=n;k.until=t+GIFT_MS;rain(k,n);clearTimeout(k.tm);k.tm=setTimeout(()=>{k.add=0;draw()},GIFT_MS+20)});
+ if(changed)go();
+}
+lang(location.search.includes('en')?'en':'uk');K.forEach(k=>fill(k,true));requestAnimationFrame(paint);
+const total=u=>K.reduce((a,k)=>a+u[k.id]*k.price,0);
+const API='https://sol-viiskovi.onrender.com/totals';let first=true;
+async function poll(){
+ const c=new AbortController(),t=setTimeout(()=>c.abort(),70000);
+ try{
+  const r=await fetch(API,{signal:c.signal,cache:'no-store'});
+  if(!r.ok)throw 0;
+  const d=await r.json();
+  if(!K.every(k=>Number.isFinite(d.kinds[k.id]))||!Number.isFinite(d.cents))throw 0;
+  set(d.kinds,d.cents/100,first);first=false;
+  try{localStorage.setItem('mil26',JSON.stringify(d))}catch(e){}
+ }catch(e){}
+ clearTimeout(t);setTimeout(poll,4000);
+}
+if(location.search.includes('demo')){
+ $('#demo').hidden=false;
+ const pick=a=>a[Math.floor(Math.random()*a.length)],u={lunch:0,fuel:0};
+ setInterval(()=>{
+  const k=pick(K);u[k.id]+=Math.random()<.2?Math.round(1000/k.price):pick([5,10,20,30,50]);
+  if(M.to>20000)K.forEach(x=>{u[x.id]=0});
+  set({...u},total(u));
+ },2200);
+}else{
+ try{const d=JSON.parse(localStorage.getItem('mil26'));if(d)set(d.kinds,d.cents/100,true)}catch(e){}
+ poll();
+}}</script></body></html>
