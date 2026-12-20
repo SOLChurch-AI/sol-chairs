@@ -1,0 +1,12 @@
+# The free database goes to sleep after a week without visits. One visit a day keeps it ready for the fundraiser.
+name: Keep the fundraiser database awake
+on:
+  schedule:
+    - cron: '17 11 * * *'
+  workflow_dispatch:
+permissions: {}
+jobs:
+  visit:
+    runs-on: ubuntu-latest
+    steps:
+      - run: curl -fsS --retry 3 -H "apikey: sb_publishable_oFSBfdclHzya8IQ0CEMRnQ_WVwXQKT6" https://swwnknsclyfbwsqmiuau.supabase.co/rest/v1/rpc/totals
