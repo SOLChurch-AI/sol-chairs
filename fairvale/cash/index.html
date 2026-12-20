@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#14342b">
+<meta name="robots" content="noindex">
+<title>Cash. Fairvale chairs</title>
+<style>
+@font-face{font-family:Arch;src:url(../archivo.woff2) format('woff2');font-weight:100 900;font-stretch:62% 125%}
+:root{color-scheme:light;--blue:#14342b;--deep:#0c211b;--yellow:#ffd23f;--big:Arch,"Arial Black",sans-serif}
+*{box-sizing:border-box;min-width:0}h1,h2,p{margin:0}
+[hidden]{display:none!important}
+html{background:var(--blue)}
+body{margin:0;min-height:100vh;min-height:100svh;color:#fff;font:600 18px/1.35 Arch,system-ui,sans-serif;-webkit-text-size-adjust:100%}
+main{max-width:520px;margin:0 auto;padding:max(20px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) max(28px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left))}
+.logo{display:block;width:104px;fill:#fff;margin:10px 0 24px}
+h1{font:900 clamp(38px,11vw,54px)/1 var(--big);letter-spacing:-.025em}
+h2{font:900 24px/1.1 var(--big);letter-spacing:-.02em;margin-top:30px}
+.lead{margin-top:12px}
+label{display:block;margin:22px 0 8px}
+input{display:block;width:100%;min-height:60px;padding:0 16px;border:0;border-radius:0;background:#fff;color:var(--deep);font:900 28px/1 var(--big);font-variant-numeric:tabular-nums}
+button{display:block;width:100%;min-height:60px;margin-top:12px;padding:0 16px;border:0;border-radius:0;background:var(--yellow);color:var(--deep);font:900 21px/1.1 var(--big);letter-spacing:-.01em;cursor:pointer}
+button.plain{background:none;color:#fff;border:2px solid #ffffff80;font-weight:700;font-size:18px}
+button:disabled{opacity:.5;cursor:default}
+input:focus-visible,button:focus-visible{outline:4px solid #fff;outline-offset:3px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.pick button{background:none;color:#fff;border:2px solid #ffffff80}
+.pick button[aria-pressed=true]{background:#fff;color:var(--deep);border-color:#fff}
+.sums{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:20px}
+.sums div{background:var(--deep);padding:14px 16px}
+.sums b{display:block;font:900 30px/1 var(--big);letter-spacing:-.03em;font-variant-numeric:tabular-nums;margin-bottom:6px}
+.sums span{display:block;font-size:15px;line-height:1.3;color:#d5defa}
+#msg{margin-top:16px;min-height:1.4em}#msg.bad{background:#fff;color:#a3160a;padding:12px 14px}#msg.ok{background:var(--yellow);color:var(--deep);padding:12px 14px}
+#ask{margin-top:18px;background:#fff;color:var(--deep);padding:16px}
+#ask p{font:900 22px/1.2 var(--big);letter-spacing:-.01em}
+#ask .plain{color:var(--deep);border-color:#14342b80}
+ul{list-style:none;margin:10px 0 0;padding:0}li{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid #ffffff40;font-variant-numeric:tabular-nums}li span:last-child{color:#d5defa;white-space:nowrap}
+</style>
+</head>
+<body><main style="padding-top:36px">
+
+<h1>Cash</h1>
+<section id="door">
+<p class="lead">Fairvale chairs fundraiser. This page is for the coordinator. Enter the PIN you were given.</p>
+<form id="f1"><label for="pin">PIN</label><input id="pin" type="password" inputmode="numeric" autocomplete="off" required>
+<button id="go">Sign in</button></form>
+</section>
+<section id="room" hidden>
+<p class="lead">Add cash gifts here so they show on the screen. Card gifts are counted automatically.</p>
+<div class="sums"><div><b id="tc">$0</b><span>Cards</span></div><div><b id="th">$0</b><span>Cash</span></div></div>
+<form id="f2"><label for="amt">Amount in dollars</label><input id="amt" inputmode="decimal" autocomplete="off" placeholder="100">
+<div class="two"><button type="button" id="add">Add</button><button type="button" id="sub" class="plain">Subtract</button></div></form>
+<div id="ask" hidden><p id="q"></p><div class="two"><button id="yes">Yes</button><button id="no" class="plain">No</button></div></div>
+<h2>Latest cash entries</h2><ul id="log"></ul>
+</section>
+<p id="msg" role="status"></p>
+</main>
+<script>{
+const API='https://swwnknsclyfbwsqmiuau.supabase.co/functions/v1/chair-cash',$=s=>document.querySelector(s);
+const ERR={wrong:'Wrong PIN.',locked:'Too many wrong tries. Wait 15 minutes.',off:'The PIN is not set yet. Message Val.',bad_amount:'Check the amount: a number above zero, up to 50,000.',below_zero:'You cannot subtract more cash than was added.',net:'No connection. Check the internet and try again.'};
+const money=c=>(c<0?'−':'')+'$'+(Math.abs(c)/100).toLocaleString('en-US',{maximumFractionDigits:2});
+let pin='',want=null,busy=false;
+const say=(t,c)=>{$('#msg').textContent=t||'';$('#msg').className=c||''};
+function show(d){
+ $('#tc').textContent=money(d.card);$('#th').textContent=money(d.cash);
+ const ul=$('#log');ul.textContent='';
+ if(!d.recent.length){const li=document.createElement('li');li.textContent='None yet.';ul.append(li)}
+ for(const r of d.recent){const li=document.createElement('li'),a=document.createElement('span'),b=document.createElement('span');
+  a.textContent=(r.cents>0?'+':'')+money(r.cents);b.textContent=new Date(r.at).toLocaleString('en-US',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'});li.append(a,b);ul.append(li)}
+}
+async function call(body){
+ if(busy)return null;busy=true;document.querySelectorAll('button').forEach(b=>b.disabled=true);let out=null;
+ try{const r=await fetch(API,{method:'POST',body:JSON.stringify({pin,...body})}),d=await r.json();
+  if(r.ok)out=d;else say(ERR[d.error]||'That did not work. Try again.','bad')}
+ catch(e){say(ERR.net,'bad')}
+ busy=false;document.querySelectorAll('button').forEach(b=>b.disabled=false);return out;
+}
+$('#f1').addEventListener('submit',async e=>{e.preventDefault();say('');pin=$('#pin').value.trim();
+ const d=await call({});if(!d){pin='';return}
+ $('#pin').value='';$('#door').hidden=true;$('#room').hidden=false;show(d);$('#amt').focus()});
+function ask(sign){
+ say('');const t=$('#amt').value.replace(/[\s$,]/g,''),n=Number(t);
+ if(!/^\d{1,5}(\.\d{1,2})?$/.test(t)||!n)return say(ERR.bad_amount,'bad');
+ want={dollars:sign*n};
+ $('#q').textContent=(sign>0?'Add ':'Subtract ')+money(n*100)+' in cash?';
+ $('#f2').hidden=true;$('#ask').hidden=false;$('#yes').focus();
+}
+$('#f2').addEventListener('submit',e=>{e.preventDefault();ask(1)});
+$('#add').addEventListener('click',()=>ask(1));$('#sub').addEventListener('click',()=>ask(-1));
+const back=()=>{$('#ask').hidden=true;$('#f2').hidden=false;want=null};
+$('#no').addEventListener('click',back);
+$('#yes').addEventListener('click',async()=>{const w=want;if(!w)return;const d=await call(w);back();if(!d)return;
+ show(d);$('#amt').value='';say((w.dollars>0?'Added ':'Subtracted ')+money(Math.abs(w.dollars)*100)+'. The screen updates in a second.','ok')});
+}</script>
+</body></html>
