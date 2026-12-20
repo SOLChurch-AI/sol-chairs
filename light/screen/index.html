@@ -26,14 +26,13 @@ h1{left:4.8cqw;top:4.3cqw;font:900 7.4cqw/1.02 var(--big);letter-spacing:-.015em
 .t p{position:absolute;left:0;bottom:0;font:600 1.9cqw/1 Arch,Cyr,sans-serif;display:flex;align-items:baseline;gap:.45em;transform-origin:0 100%;transition:transform .35s}
 .t p b{font:900 3.3cqw/1 var(--big);letter-spacing:-.035em;color:var(--yellow)}
 .t:not(.total) p{transform:translateY(-2.6cqw) scale(1.75)}.t:not(.total) p span{font-size:1.35cqw}
-.gift{position:absolute;left:-.2cqw;bottom:-.7cqw;min-width:5.6cqw;text-align:center;background:#fff;color:var(--deep);font:900 4cqw/1 var(--big);letter-spacing:-.035em;font-variant-numeric:tabular-nums;padding:.2em .34em .24em;transform-origin:0 50%;visibility:hidden}
-.t.on .gift{visibility:visible;animation:pop .4s cubic-bezier(.2,.9,.25,1)}.t.on p{visibility:hidden}
-@keyframes pop{from{transform:scale(.7)}}
+
+
 .sum{left:64.4cqw;bottom:29.6cqw;color:var(--deep);white-space:nowrap}
 .sum b{display:block;font:900 4.2cqw/1 var(--big);letter-spacing:-.04em;font-variant-numeric:tabular-nums;margin-left:-.1cqw}
 .sum i{display:block;font:italic 2.7cqw/1 var(--it);margin-top:.3cqw}
 .scan{left:64.4cqw;top:17.2cqw;font:900 2.15cqw/1 var(--big);letter-spacing:-.02em;color:var(--deep)}
-@media(prefers-reduced-motion:reduce){.t.on .gift{animation:none}}
+
 .cap{top:42.5cqw;font:600 2cqw/1.2 Arch,Cyr,sans-serif;letter-spacing:-.01em;white-space:nowrap}
 #demo{left:0;bottom:0;padding:.3em .7em;background:var(--deep);font-size:1.1cqw}
 html,body{height:100%;background:#000}#screen{height:100%}</style></head><body><div id="screen"><div id="stage">
@@ -45,8 +44,8 @@ html,body{height:100%;background:#000}#screen{height:100%}</style></head><body><
 <p class="sum" hidden><b id="sum"></b><i data-t="s"></i></p><p class="scan" data-t="scan"></p>
 <div class="qr"><svg role="img" aria-label="QR code to give" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 39 39"><path stroke="currentColor" d="M3 3.5h7m2 0h4m3 0h5m1 0h2m2 0h7m-33 1h1m5 0h1m8 0h2m1 0h1m2 0h1m2 0h1m1 0h1m5 0h1m-33 1h1m1 0h3m1 0h1m1 0h2m2 0h1m1 0h2m3 0h4m1 0h1m1 0h1m1 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m1 0h1m2 0h2m4 0h1m1 0h1m2 0h3m1 0h1m1 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m1 0h3m1 0h5m2 0h5m2 0h1m1 0h3m1 0h1m-33 1h1m5 0h1m1 0h4m1 0h2m2 0h1m2 0h3m3 0h1m5 0h1m-33 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-25 1h1m1 0h1m1 0h1m1 0h1m1 0h1m2 0h4m1 0h1m-25 1h1m1 0h5m2 0h1m3 0h1m3 0h1m4 0h3m1 0h5m-31 1h3m2 0h1m4 0h1m2 0h1m2 0h1m1 0h2m1 0h3m2 0h2m1 0h2m1 0h1m-33 1h4m2 0h1m1 0h4m1 0h3m1 0h1m2 0h1m5 0h1m1 0h1m1 0h2m-32 1h1m2 0h3m3 0h1m1 0h1m1 0h1m2 0h1m1 0h1m2 0h5m2 0h5m-33 1h3m1 0h3m1 0h1m2 0h1m2 0h1m1 0h2m1 0h1m2 0h1m1 0h2m1 0h3m1 0h2m-31 1h2m1 0h1m3 0h5m1 0h1m1 0h5m1 0h1m1 0h2m2 0h1m1 0h2m-30 1h6m2 0h2m2 0h2m1 0h1m1 0h1m3 0h3m3 0h2m-31 1h1m2 0h2m2 0h1m1 0h2m1 0h1m1 0h1m3 0h3m1 0h1m1 0h3m2 0h1m-31 1h1m1 0h1m1 0h3m2 0h1m3 0h3m1 0h1m1 0h1m2 0h1m1 0h2m1 0h2m3 0h1m-32 1h1m2 0h1m3 0h2m2 0h1m6 0h2m2 0h1m1 0h3m1 0h2m1 0h1m-32 1h2m2 0h3m1 0h2m1 0h1m1 0h2m4 0h1m3 0h1m2 0h2m1 0h2m-31 1h2m1 0h2m2 0h4m9 0h2m3 0h7m-32 1h2m2 0h2m2 0h1m1 0h1m1 0h1m1 0h1m1 0h2m3 0h2m1 0h1m1 0h3m-30 1h2m2 0h2m1 0h1m2 0h2m1 0h4m1 0h2m1 0h1m1 0h1m1 0h2m2 0h1m2 0h1m-33 1h1m1 0h2m1 0h4m3 0h3m5 0h1m6 0h1m1 0h3m-32 1h1m1 0h1m1 0h2m1 0h2m2 0h2m1 0h1m1 0h1m1 0h1m2 0h3m1 0h6m-31 1h1m1 0h1m3 0h1m3 0h2m1 0h1m3 0h1m1 0h1m2 0h7m3 0h1m-25 1h2m3 0h2m1 0h5m3 0h1m3 0h1m1 0h3m-33 1h7m2 0h1m4 0h4m2 0h1m1 0h3m1 0h1m1 0h1m1 0h2m-32 1h1m5 0h1m1 0h1m1 0h1m3 0h3m3 0h5m3 0h5m-33 1h1m1 0h3m1 0h1m1 0h4m2 0h2m2 0h2m2 0h1m1 0h6m1 0h2m-33 1h1m1 0h3m1 0h1m1 0h3m1 0h1m1 0h2m1 0h4m1 0h2m1 0h1m2 0h1m1 0h3m-33 1h1m1 0h3m1 0h1m1 0h2m5 0h1m2 0h1m2 0h1m1 0h1m2 0h2m1 0h1m-30 1h1m5 0h1m3 0h3m2 0h1m2 0h4m6 0h3m-31 1h7m1 0h1m2 0h3m1 0h3m6 0h4m3 0h1"/></svg>
 </div>
-<div class="t" style="left:34.6cqw"><div class="now"><b></b><i></i></div><div class="gift"></div><p><b>$2</b><span data-t="p1"></span></p></div>
-<div class="t" style="left:72.2cqw"><div class="now"><b></b><i></i></div><div class="gift"></div><p><b>$7</b><span data-t="p2"></span></p></div>
+<div class="t" style="left:34.6cqw"><div class="now"><b></b><i></i></div><p><b>$2</b><span data-t="p1"></span></p></div>
+<div class="t" style="left:72.2cqw"><div class="now"><b></b><i></i></div><p><b>$7</b><span data-t="p2"></span></p></div>
 <p class="cap" style="left:5cqw" data-t="c1"></p><p class="cap" style="left:58.5cqw" data-t="c2"></p>
 <p id="demo" hidden>Demo: made-up numbers</p></div></div><script>{/* goal: null means "no goal yet": the picture keeps filling ever slower and never overflows.
    Set a number to fill up to that goal. x = first column of the object on the 95-column board. */
@@ -77,7 +76,7 @@ K.forEach(k=>{
   const col=k.c[ch];
   const rgb=hex(col);k.cells.push({x:k.x+i,y:30-h+j,rgb,css:css(rgb),ghost:css(mix([52,94,218],rgb,.2)),o:(h-j)/h+(rnd()-.5)*.16,on:0,s:0,e:0,z:rnd()*6.28})}));
  k.cells.sort((a,b)=>a.o-b.o);k.cells.forEach((c,i)=>{c.th=(i+1)/k.cells.length});
- k.v=k.to=k.from=0;k.add=0;k.sweep=-1e9;k.rings=[];k.rain=[];k.q=[];k.busy=false;k.cents=0});
+ k.v=k.to=k.from=0;k.add=0;k.sweep=-1e9;k.rings=[];k.rain=[];k.cents=0});
 const level=(k,v)=>k.goal?Math.min(1,v/k.goal):FULL+(.99-FULL)*(1-Math.exp(-v/k.pace));
 let W=0,U=0,back=null;
 function size(){
@@ -119,22 +118,6 @@ function rain(k,usd){
  for(let i=0;i<m&&k.rain.length<400;i++){const c=on[Math.floor(Math.random()*on.length)],s=now+span*i/m+Math.random()*80;k.rain.push({c,s,e:s+420+(c.y+k.h-26)*13})}
  k.sweep=now+400;k.rings.push(now);
 }
-/* Gifts wait in line and are shown one at a time. When a crowd gives at once the line is never longer than four:
-   the biggest gifts keep their own turn, all the others are added up into one and go first. */
-function line(q){
- if(q.length<=4)return q;
- const big=[...q].sort((a,b)=>b-a).slice(0,3).filter(v=>v>=200e2),rest=[...q];
- big.forEach(v=>rest.splice(rest.indexOf(v),1));
- return [rest.reduce((a,v)=>a+v,0),...big.reverse()];
-}
-function next(k,i){
- const g=N[i].querySelector('.gift');N[i].classList.remove('on');
- if(!k.q.length){k.busy=false;return}
- k.busy=true;k.q=line(k.q);
- const v=k.q.shift();
- setTimeout(()=>{g.textContent='+'+f(Math.max(1,Math.floor(v/100/k.price)));N[i].classList.add('on');rain(k,v/100);
-  const t0=performance.now(),end=()=>{const t=performance.now()-t0;if(t>=(k.q.length?1500:4500)-30)next(k,i);else setTimeout(end,100)};setTimeout(end,1400)},120);
-}
 /* light the cells that the new total has earned; they drop in from above */
 function fill(k,quiet){
  const now=performance.now(),p=level(k,k.to),q=k.cells.filter(c=>!c.on&&c.th<=p);
@@ -159,24 +142,20 @@ function tick(now){
  draw();if(d<1)requestAnimationFrame(tick);else run=false;
 }
 function go(){[...K,M].forEach(k=>{k.from=k.v});t0=performance.now();if(!run){run=true;requestAnimationFrame(tick)}}
-/* units = pieces per kind, sums = cents per kind, gifts = [key, kind, cents] of the latest single gifts.
-   Money that is in the sums but not among the single gifts (cash) is shown as one gift of its own. */
-const seen=new Set();
-function set(units,sums,gifts,quiet){
+/* units = pieces per kind, sums = cents per kind. The counters run up to the new numbers and
+   everything that came in since the last check falls into its picture at once. */
+function set(units,sums,quiet){
  const all$=K.reduce((a,k)=>a+sums[k.id],0);let changed=all$!==M.to;M.to=all$;
- K.forEach((k,i)=>{
-  const fresh=gifts.filter(g=>g[1]===k.id&&!seen.has(g[0]));fresh.forEach(g=>seen.add(g[0]));
-  const extra=sums[k.id]-k.cents-fresh.reduce((a,g)=>a+g[2],0);k.cents=sums[k.id];
+ K.forEach(k=>{
+  const more=sums[k.id]-k.cents;k.cents=sums[k.id];
   if(units[k.id]!==k.to){changed=true;k.to=units[k.id];fill(k,true)}
-  if(quiet)return;
-  k.q.push(...fresh.map(g=>g[2]));if(extra>=k.price*100)k.q.push(extra);
-  if(k.q.length&&!k.busy)next(k,i)});
+  if(!quiet&&more>0)rain(k,more/100)});
  if(changed)go();
 }
 lang(location.search.includes('en')?'en':'uk');K.forEach(k=>fill(k,true));requestAnimationFrame(paint);
 const cents=u=>Object.fromEntries(K.map(k=>[k.id,u[k.id]*k.price*100]));
 const API='https://sol-viiskovi.onrender.com/totals';let first=true;
-const apply=(d,quiet)=>set(d.kinds,d.sums||cents(d.kinds),d.gifts||[],quiet);
+const apply=(d,quiet)=>set(d.kinds,d.sums||cents(d.kinds),quiet);
 async function poll(){
  const c=new AbortController(),t=setTimeout(()=>c.abort(),70000);
  try{
@@ -192,12 +171,12 @@ async function poll(){
 if(location.search.includes('demo')){
  $('#demo').hidden=false;
  /* calm stretches, pairs of gifts, then a crowd: up to 40 gifts inside one four-second check */
- const pick=a=>a[Math.floor(Math.random()*a.length)],u={lunch:0,fuel:0};let id=0,step=0;
+ const pick=a=>a[Math.floor(Math.random()*a.length)],u={lunch:0,fuel:0};let step=0;
  const many=[1,2,1,0,3,40,12,0,0,2];
- const turn=()=>{const g=[];
-  if(u.lunch*2+u.fuel*7>60000)K.forEach(k=>{u[k.id]=0;k.q=[]});
-  for(let i=many[step++%many.length];i>0;i--){const k=pick(K),n=Math.random()<.06?500:pick([5,5,10,10,20,20,50,100]);u[k.id]+=n;g.push(['d'+id++,k.id,n*k.price*100])}
-  set({...u},cents(u),g)};
+ const turn=()=>{
+  if(u.lunch*2+u.fuel*7>60000)K.forEach(k=>{u[k.id]=0});
+  for(let i=many[step++%many.length];i>0;i--){const k=pick(K),n=Math.random()<.06?500:pick([5,5,10,10,20,20,50,100]);u[k.id]+=n}
+  set({...u},cents(u))};
  setTimeout(turn,2500);setInterval(turn,4000);
 }else{
  try{const d=JSON.parse(localStorage.getItem('mil26'));if(d)apply(d,true)}catch(e){}
