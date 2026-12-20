@@ -154,17 +154,18 @@ function set(units,sums,quiet){
 }
 lang(location.search.includes('en')?'en':'uk');K.forEach(k=>fill(k,true));requestAnimationFrame(paint);
 const cents=u=>Object.fromEntries(K.map(k=>[k.id,u[k.id]*k.price*100]));
-const API='https://sol-viiskovi.onrender.com/totals';let first=true;
-const apply=(d,quiet)=>set(d.kinds,d.sums||cents(d.kinds),quiet);
+/* Stripe reports every paid gift to a small database; this address gives out nothing but the two sums, in cents. */
+const API='https://swwnknsclyfbwsqmiuau.supabase.co/rest/v1/rpc/totals',KEY='sb_publishable_oFSBfdclHzya8IQ0CEMRnQ_WVwXQKT6';let first=true;
+const apply=(d,quiet)=>set(Object.fromEntries(K.map(k=>[k.id,Math.floor(d[k.id]/100/k.price)])),d,quiet);
+const good=d=>d&&K.every(k=>Number.isFinite(d[k.id]));
 async function poll(){
- const c=new AbortController(),t=setTimeout(()=>c.abort(),70000);
+ const c=new AbortController(),t=setTimeout(()=>c.abort(),15000);
  try{
-  const r=await fetch(API,{signal:c.signal,cache:'no-store'});
+  const r=await fetch(API,{signal:c.signal,cache:'no-store',headers:{apikey:KEY}});
   if(!r.ok)throw 0;
-  const d=await r.json();
-  if(!K.every(k=>Number.isFinite(d.kinds[k.id])))throw 0;
+  const d=await r.json();if(!good(d))throw 0;
   apply(d,first);first=false;
-  try{localStorage.setItem('mil26',JSON.stringify(d))}catch(e){}
+  try{localStorage.setItem('mil26s',JSON.stringify(d))}catch(e){}
  }catch(e){}
  clearTimeout(t);setTimeout(poll,4000);
 }
@@ -179,6 +180,6 @@ if(location.search.includes('demo')){
   set({...u},cents(u))};
  setTimeout(turn,2500);setInterval(turn,4000);
 }else{
- try{const d=JSON.parse(localStorage.getItem('mil26'));if(d)apply(d,true)}catch(e){}
+ try{const d=JSON.parse(localStorage.getItem('mil26s'));if(good(d))apply(d,true)}catch(e){}
  poll();
 }}</script></body></html>
