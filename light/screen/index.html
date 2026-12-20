@@ -116,7 +116,7 @@ function rain(k,usd){
  if(still)return;
  const now=performance.now(),on=k.cells.filter(c=>c.on),m=Math.min(170,Math.round(14+usd*.1+1.8*Math.sqrt(usd))),span=Math.min(1500,m*30);
  for(let i=0;i<m&&k.rain.length<400;i++){const c=on[Math.floor(Math.random()*on.length)],s=now+span*i/m+Math.random()*80;k.rain.push({c,s,e:s+420+(c.y+k.h-26)*13})}
- k.sweep=now+400;k.rings.push(now);
+ k.sweep=now+400;if(!k.rings.length||now-k.rings[k.rings.length-1]>1200)k.rings.push(now);   /* gifts every second must not pile up rings */
 }
 /* light the cells that the new total has earned; they drop in from above */
 function fill(k,quiet){
@@ -159,7 +159,7 @@ const API='https://swwnknsclyfbwsqmiuau.supabase.co/rest/v1/rpc/totals',KEY='sb_
 const apply=(d,quiet)=>set(Object.fromEntries(K.map(k=>[k.id,Math.floor(d[k.id]/100/k.price)])),d,quiet);
 const good=d=>d&&K.every(k=>Number.isFinite(d[k.id]));
 async function poll(){
- const c=new AbortController(),t=setTimeout(()=>c.abort(),15000);
+ const c=new AbortController(),t=setTimeout(()=>c.abort(),6000);
  try{
   const r=await fetch(API,{signal:c.signal,cache:'no-store',headers:{apikey:KEY}});
   if(!r.ok)throw 0;
@@ -167,7 +167,7 @@ async function poll(){
   apply(d,first);first=false;
   try{localStorage.setItem('mil26s',JSON.stringify(d))}catch(e){}
  }catch(e){}
- clearTimeout(t);setTimeout(poll,4000);
+ clearTimeout(t);setTimeout(poll,1000);
 }
 if(location.search.includes('demo')){
  $('#demo').hidden=false;
